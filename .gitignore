@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment variables (NUNCA versionar chaves reais)
+.env
+.env.local
+.env.*.local
+
+# Build & TypeScript outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Local runtime data (PDFs compilados, dados pessoais do usuário)
+data/
+tmp/
+*.pdf
+
+# LaTeX auxiliary artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# Tests & coverage
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/

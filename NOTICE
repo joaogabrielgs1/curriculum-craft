@@ -1,0 +1,10 @@
+CurriculumCraft
+Copyright 2026 CurriculumCraft Contributors
+
+This product includes or adapts templates and ATS writing references inspired by:
+
+- devcelio/resume-template (https://github.com/devcelio/resume-template)
+  Copyright © 2025 Celio B Junior
+  Licensed under the Apache License, Version 2.0.
+  Used as reference and base inspiration for the `classic-harvard-ats` LaTeX template
+  and ATS writing heuristics.
