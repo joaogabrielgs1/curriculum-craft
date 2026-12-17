@@ -8,3 +8,5 @@ tmp
 *.pdf
 *.tex
 *.md
+apps/api/drizzle
+

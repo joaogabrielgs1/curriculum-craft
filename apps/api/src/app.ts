@@ -2,11 +2,13 @@ import { createAppInfo } from "@curriculum-craft/shared";
 import cors from "@fastify/cors";
 import Fastify, { type FastifyInstance } from "fastify";
 import { parseEnv, type ApiEnv } from "./config/env.js";
+import { createDatabaseConnection, type DatabaseConnection } from "./db/client.js";
 import { registerErrorHandler } from "./shared/errors.js";
 
 export interface BuildAppOptions {
   env?: ApiEnv;
   logger?: boolean;
+  db?: DatabaseConnection;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -17,6 +19,17 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     logger: options.logger ?? (isTest ? false : { level: env.LOG_LEVEL }),
   });
 
+  const ownsDbConnection = !options.db && Boolean(env.DATABASE_URL) && !isTest;
+  const dbConnection =
+    options.db ??
+    (ownsDbConnection && env.DATABASE_URL ? createDatabaseConnection(env.DATABASE_URL) : undefined);
+
+  if (ownsDbConnection && dbConnection) {
+    app.addHook("onClose", async () => {
+      await dbConnection.close();
+    });
+  }
+
   await app.register(cors, {
     origin: env.WEB_URL,
     credentials: false,
@@ -25,9 +38,16 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerErrorHandler(app);
 
   app.get("/health", async () => {
+    const database = dbConnection
+      ? (await dbConnection.checkHealth())
+        ? ("up" as const)
+        : ("down" as const)
+      : ("not_configured" as const);
+
     return {
-      status: "ok" as const,
+      status: database === "down" ? ("degraded" as const) : ("ok" as const),
       service: "api" as const,
+      database,
       app: createAppInfo(),
       aiProvider: env.AI_DEFAULT_PROVIDER,
       latexEngine: env.LATEX_ENGINE,

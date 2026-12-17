@@ -14,6 +14,8 @@ export function getApiBootstrapSummary(): ApiBootstrapSummary {
 
 export { buildApp, type BuildAppOptions } from "./app.js";
 export { envSchema, parseEnv, type ApiEnv } from "./config/env.js";
+export { createDatabaseConnection, type Database, type DatabaseConnection } from "./db/client.js";
+export * as dbSchema from "./db/schema.js";
 export {
   AppError,
   BudgetExceededError,
