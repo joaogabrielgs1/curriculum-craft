@@ -21,6 +21,70 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: curriculumcraft-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 3000
+      WEB_URL: ${WEB_URL:-http://localhost:5173}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PDF_STORAGE_DIR: /app/data/pdfs
+      DATABASE_URL: postgresql://${POSTGRES_USER:-curriculumcraft}:${POSTGRES_PASSWORD:-curriculumcraft_local_dev}@db:5432/${POSTGRES_DB:-curriculumcraft}
+      LATEX_ENGINE: ${LATEX_ENGINE:-pdflatex}
+      LATEX_COMPILE_TIMEOUT_MS: ${LATEX_COMPILE_TIMEOUT_MS:-15000}
+      AI_DEFAULT_PROVIDER: ${AI_DEFAULT_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_GEMINI_ECO_MODEL: ${AI_GEMINI_ECO_MODEL:-gemini-2.5-flash}
+      AI_GEMINI_STRONG_MODEL: ${AI_GEMINI_STRONG_MODEL:-gemini-2.5-pro}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_OPENAI_ECO_MODEL: ${AI_OPENAI_ECO_MODEL:-gpt-4o-mini}
+      AI_OPENAI_STRONG_MODEL: ${AI_OPENAI_STRONG_MODEL:-gpt-4o}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      AI_DAILY_TOKEN_LIMIT: ${AI_DAILY_TOKEN_LIMIT:-50000}
+      AI_MONTHLY_BUDGET_USD: ${AI_MONTHLY_BUDGET_USD:-2.00}
+      AI_CACHE_ENABLED: ${AI_CACHE_ENABLED:-true}
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      ADZUNA_DEFAULT_COUNTRY: ${ADZUNA_DEFAULT_COUNTRY:-br}
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - ./data/pdfs:/app/data/pdfs
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${API_URL:-http://localhost:3000}
+    container_name: curriculumcraft-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-5173}:80"
+
   ollama:
     image: ollama/ollama:latest
     container_name: curriculumcraft-ollama

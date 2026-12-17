@@ -2,7 +2,8 @@
 
 > Plataforma pessoal, **local-first** e open source para gerenciar múltiplos currículos em LaTeX/Markdown/PDF, maximizar compatibilidade com sistemas **ATS** com apoio de **IA econômica e honesta**, descobrir vagas de tecnologia via APIs legítimas e rastrear candidaturas — rodando 100% na sua própria máquina via Docker.
 
-![Status](https://img.shields.io/badge/status-M0%20Foundation-blue)
+![Status](https://img.shields.io/badge/status-M1%20Infrastructure%20Ready-brightgreen)
+![CI](https://github.com/joaogabrielgs1/curriculum-craft/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![Node](https://img.shields.io/badge/Node.js-22%20LTS-339933)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6)
@@ -61,16 +62,22 @@ Este repositório documenta toda a trajetória técnica do produto desde o dia 1
 
 ---
 
-## Início Rápido (Em Construção — Milestone M1)
+## Início Rápido
 
-> **Status Atual:** Estamos concluindo a **Milestone M0 (Fundação e Documentação)**. O ambiente executável via `docker compose up` será entregue na **Milestone M1**.
+> **Status Atual:** **Milestone M1 (`v0.2.0`) concluída** — monorepo, PostgreSQL 16 (`pgvector`), API Fastify, Shell React/Vite, Docker Compose e CI no ar!
 
 ```bash
-git clone https://github.com/<seu-usuario>/curriculum-craft.git
+git clone https://github.com/joaogabrielgs1/curriculum-craft.git
 cd curriculum-craft
 cp .env.example .env
-# (A partir da M1) docker compose up --build
+docker compose up --build
 ```
+
+Após subir os containers:
+- **Interface Web:** `http://localhost:5173`
+- **API Healthcheck:** `http://localhost:3000/health`
+
+*(Para habilitar IA 100% local com Ollama: `docker compose --profile local-ai up --build`.)*
 
 ---
 

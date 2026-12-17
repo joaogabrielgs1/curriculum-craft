@@ -8,10 +8,23 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
-### Planejado (Milestone M1)
-- Setup do monorepo `pnpm` (`apps/api`, `apps/web`, `packages/shared`)
-- Docker Compose com PostgreSQL 16 (`pgvector`), API Fastify e Frontend React/Vite
-- Migrations iniciais com Drizzle ORM e pipeline de CI no GitHub Actions
+### Planejado (Milestone M2)
+- CRUD completo de múltiplos currículos independentes, clonagem e backup JSON
+- Gerador determinístico `JSON → .tex` / `.md` (`classic-harvard-ats` e `ultra-ats-linear`)
+- Compilação LaTeX sob demanda com TinyTeX no Docker + Visão do Robô ATS (`pageCount`)
+
+---
+
+## [0.2.0] - 2026-12-17
+
+### Adicionado (Milestone M1 — Monorepo, Docker & Local DB)
+- Monorepo `pnpm` (`packages/shared`, `apps/api`, `apps/web`) com TypeScript strict, ESLint, Prettier, `.gitattributes` (`eol=lf`) e Vitest
+- Contratos compartilhados em Zod (`packages/shared`) para currículos, vagas, candidaturas, relatórios ATS/IA e configurações de FinOps
+- Backend Fastify (`apps/api`) com validação *fail-fast* de `.env` (Zod), error handler global, *graceful shutdown* e endpoints `GET /health` e `GET /api/v1/info`
+- Persistência local em **PostgreSQL 16 (`pgvector`)** via Docker Compose + **Drizzle ORM** com schema e migration SQL inicial das 8 tabelas
+- Interface Web inicial (`apps/web`) em React + Vite + Tailwind CSS + TanStack Query exibindo o status ao vivo da API, PostgreSQL, motor LaTeX e provedor de IA
+- `Dockerfile`s multi-stage (`apps/api` com migration automática no startup e `apps/web` servido via Nginx) + `docker-compose.yml` completo (incluindo profile opcional `local-ai` com Ollama)
+- Pipeline de integração contínua no GitHub Actions (`.github/workflows/ci.yml`) rodando `build`, `typecheck`, `lint`, `format:check` e `test`
 
 ---
 
