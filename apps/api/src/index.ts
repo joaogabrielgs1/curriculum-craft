@@ -11,3 +11,13 @@ export function getApiBootstrapSummary(): ApiBootstrapSummary {
     app: createAppInfo(),
   };
 }
+
+export { buildApp, type BuildAppOptions } from "./app.js";
+export { envSchema, parseEnv, type ApiEnv } from "./config/env.js";
+export {
+  AppError,
+  BudgetExceededError,
+  ConflictError,
+  NotFoundError,
+  registerErrorHandler,
+} from "./shared/errors.js";
