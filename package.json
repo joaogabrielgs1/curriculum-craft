@@ -11,6 +11,8 @@
     "pnpm": ">=9.0.0"
   },
   "scripts": {
+    "dev:api": "pnpm --filter @curriculum-craft/api dev",
+    "dev:web": "pnpm --filter @curriculum-craft/web dev",
     "build": "pnpm -r --if-present build",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
