@@ -11,19 +11,19 @@ O desenvolvimento do **CurriculumCraft** é organizado em **7 Milestones increme
 - [x] Documentar requisitos (`docs/requirements.md`), arquitetura (`docs/architecture.md`) e roadmap (`docs/roadmap.md`)
 - [x] Registrar ADRs iniciais (`0001` a `0006`) em `docs/adr/`
 - [x] Criar templates de Issue e Pull Request (`.github/`) e guia `CONTRIBUTING.md`
-- [ ] Publicar repositório no GitHub e criar Milestones/Issues iniciais
+- [x] Publicar repositório no GitHub e criar Milestones/Issues iniciais
 
 ---
 
 ## Milestone M1 — Monorepo, Docker Compose & Banco Local (`v0.2.0`)
 **Objetivo:** Garantir que a aplicação completa suba localmente com `docker compose up` + CI verde no GitHub Actions.
 
-- [ ] **Issue #1:** Configurar monorepo `pnpm` (`apps/api`, `apps/web`, `packages/shared`), TypeScript, ESLint, Prettier e Vitest
-- [ ] **Issue #2:** Definir schemas Zod compartilhados base em `packages/shared` (Currículo, Vaga, Configurações)
-- [ ] **Issue #3:** Criar skeleton do backend Fastify (`apps/api`) com validação de `.env`, logger estruturado e `/health`
-- [ ] **Issue #4:** Configurar PostgreSQL 16 (`pgvector`) + Drizzle ORM + schema e migrations iniciais das 8 tabelas
-- [ ] **Issue #5:** Criar shell inicial do frontend (`apps/web`) em React + Vite + Tailwind + TanStack Query
-- [ ] **Issue #6:** Configurar `docker-compose.yml` (`postgres`, `api`, `web`, profile `local-ai` Ollama) e workflow `.github/workflows/ci.yml`
+- [x] **Issue #1:** Configurar monorepo `pnpm` (`apps/api`, `apps/web`, `packages/shared`), TypeScript, ESLint, Prettier e Vitest
+- [x] **Issue #3:** Definir schemas Zod compartilhados base em `packages/shared` (Currículo, Vaga, ATS, Configurações)
+- [x] **Issue #5:** Criar skeleton do backend Fastify (`apps/api`) com validação de `.env`, logger estruturado e `/health`
+- [x] **Issue #7:** Configurar PostgreSQL 16 (`pgvector`) + Drizzle ORM + schema e migrations iniciais das 8 tabelas
+- [x] **Issue #9:** Criar shell inicial do frontend (`apps/web`) em React + Vite + Tailwind + TanStack Query
+- [x] **Issue #11:** Configurar `Dockerfile`s, `docker-compose.yml` completo (`db`, `api`, `web`, profile `local-ai` Ollama) e workflow `.github/workflows/ci.yml`
 
 ---
 
