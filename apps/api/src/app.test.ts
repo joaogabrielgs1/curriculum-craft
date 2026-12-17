@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { buildApp } from "./app.js";
 import { parseEnv } from "./config/env.js";
+import type { DatabaseConnection } from "./db/client.js";
 import { BudgetExceededError } from "./shared/errors.js";
 
 describe("Fastify API app", () => {
@@ -33,10 +34,39 @@ describe("Fastify API app", () => {
     const body = response.json();
     expect(body.status).toBe("ok");
     expect(body.service).toBe("api");
+    expect(body.database).toBe("not_configured");
     expect(body.app.name).toBe("CurriculumCraft");
     expect(body.aiProvider).toBe("none");
     expect(body.latexEngine).toBe("pdflatex");
     expect(typeof body.timestamp).toBe("string");
+  });
+
+  it("GET /health reports database up or degraded based on db connection health", async () => {
+    const env = parseEnv({ NODE_ENV: "test" });
+
+    const healthyDb = {
+      checkHealth: async () => true,
+      close: async () => undefined,
+    } as unknown as DatabaseConnection;
+
+    const appUp = await buildApp({ env, logger: false, db: healthyDb });
+    cleanups.push(() => appUp.close());
+    const resUp = await appUp.inject({ method: "GET", url: "/health" });
+    expect(resUp.statusCode).toBe(200);
+    expect(resUp.json().status).toBe("ok");
+    expect(resUp.json().database).toBe("up");
+
+    const brokenDb = {
+      checkHealth: async () => false,
+      close: async () => undefined,
+    } as unknown as DatabaseConnection;
+
+    const appDown = await buildApp({ env, logger: false, db: brokenDb });
+    cleanups.push(() => appDown.close());
+    const resDown = await appDown.inject({ method: "GET", url: "/health" });
+    expect(resDown.statusCode).toBe(200);
+    expect(resDown.json().status).toBe("degraded");
+    expect(resDown.json().database).toBe("down");
   });
 
   it("GET /api/v1/info exposes core local-first capabilities", async () => {

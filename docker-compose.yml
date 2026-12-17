@@ -1,0 +1,36 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: curriculumcraft-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-curriculumcraft}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-curriculumcraft_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-curriculumcraft}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - curriculumcraft_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-curriculumcraft} -d ${POSTGRES_DB:-curriculumcraft}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: curriculumcraft-ollama
+    profiles: ["local-ai"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - curriculumcraft_ollama:/root/.ollama
+
+volumes:
+  curriculumcraft_pgdata:
+  curriculumcraft_ollama:
