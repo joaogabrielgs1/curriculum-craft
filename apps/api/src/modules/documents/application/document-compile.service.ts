@@ -4,6 +4,7 @@ import { AppError, NotFoundError } from "../../../shared/errors.js";
 import type { ResumeRepository } from "../../resumes/ports/resume.repository.js";
 import { generateResumeLatex, toSafeFileSlug } from "../domain/latex-generator.js";
 import type { LatexCompilerPort, LatexEngine } from "../ports/latex-compiler.port.js";
+import type { PdfInspectionResult, PdfInspectorPort } from "../ports/pdf-inspector.port.js";
 
 export interface CompileResumeOptions {
   latexOverride?: string;
@@ -19,12 +20,14 @@ export interface CompileResumeOutput {
   compiledAt: string;
   warnings: string[];
   latexSource: string;
+  atsPreview: PdfInspectionResult;
 }
 
 export class DocumentCompileService {
   constructor(
     private readonly resumeRepository: ResumeRepository,
     private readonly compiler: LatexCompilerPort,
+    private readonly pdfInspector: PdfInspectorPort,
     private readonly pdfStorageDir: string,
   ) {}
 
@@ -66,6 +69,8 @@ export class DocumentCompileService {
     const pdfPath = this.getPdfPath(resume.id);
     await fs.writeFile(pdfPath, result.pdfBuffer);
 
+    const atsPreview = await this.pdfInspector.inspect(result.pdfBuffer);
+
     const compiledAt = new Date();
     await this.resumeRepository.update(resume.id, { lastCompiledAt: compiledAt });
 
@@ -78,6 +83,7 @@ export class DocumentCompileService {
       compiledAt: compiledAt.toISOString(),
       warnings: result.warnings,
       latexSource,
+      atsPreview,
     };
   }
 
@@ -103,6 +109,11 @@ export class DocumentCompileService {
       }
       throw err;
     }
+  }
+
+  async getAtsPreview(resumeId: string): Promise<PdfInspectionResult> {
+    const { buffer } = await this.getCompiledPdf(resumeId);
+    return this.pdfInspector.inspect(buffer);
   }
 
   private getPdfPath(resumeId: string): string {
