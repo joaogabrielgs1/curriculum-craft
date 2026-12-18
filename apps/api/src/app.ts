@@ -3,12 +3,18 @@ import cors from "@fastify/cors";
 import Fastify, { type FastifyInstance } from "fastify";
 import { parseEnv, type ApiEnv } from "./config/env.js";
 import { createDatabaseConnection, type DatabaseConnection } from "./db/client.js";
+import { ResumeService } from "./modules/resumes/application/resume.service.js";
+import { registerResumeRoutes } from "./modules/resumes/http/resume.routes.js";
+import { DrizzleResumeRepository } from "./modules/resumes/infrastructure/drizzle-resume.repository.js";
+import { InMemoryResumeRepository } from "./modules/resumes/infrastructure/in-memory-resume.repository.js";
+import type { ResumeRepository } from "./modules/resumes/ports/resume.repository.js";
 import { registerErrorHandler } from "./shared/errors.js";
 
 export interface BuildAppOptions {
   env?: ApiEnv;
   logger?: boolean;
   db?: DatabaseConnection;
+  resumeRepository?: ResumeRepository;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -67,6 +73,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       },
     };
   });
+
+  const resumeRepository =
+    options.resumeRepository ??
+    (dbConnection ? new DrizzleResumeRepository(dbConnection.db) : new InMemoryResumeRepository());
+  const resumeService = new ResumeService(resumeRepository);
+  registerResumeRoutes(app, resumeService);
 
   return app;
 }
