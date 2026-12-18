@@ -24,6 +24,20 @@ FROM base AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 
+# Camada LaTeX enxuta (TinyTeX + pacotes PT-BR/EN pré-instalados para compilação 100% offline)
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl libfontconfig1 perl xz-utils \
+  && curl -fsSL "https://yihui.org/tinytex/install-bin-unix.sh" | sh \
+  && /root/bin/tlmgr install \
+       geometry parskip microtype enumitem titlesec tools \
+       hyperref bookmark xurl babel-english babel-portuges \
+       ec lm collection-fontsrecommended \
+  && /root/bin/tlmgr path add \
+  && apt-get purge -y --auto-remove curl \
+  && rm -rf /var/lib/apt/lists/* /tmp/*
+
+ENV PATH="/root/bin:$PATH"
+
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/api/package.json ./apps/api/

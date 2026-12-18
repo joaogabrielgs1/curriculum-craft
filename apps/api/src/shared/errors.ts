@@ -61,6 +61,20 @@ export function registerErrorHandler(app: FastifyInstance): void {
       });
     }
 
+    const fastifyError = error as { statusCode?: number; code?: string; message?: string };
+    if (
+      typeof fastifyError.statusCode === "number" &&
+      fastifyError.statusCode >= 400 &&
+      fastifyError.statusCode < 500
+    ) {
+      return reply.status(fastifyError.statusCode).send({
+        error: {
+          code: fastifyError.code ?? "INVALID_REQUEST",
+          message: fastifyError.message ?? "Invalid request",
+        },
+      });
+    }
+
     request.log.error({ err: error }, "Unhandled API error");
 
     return reply.status(500).send({
