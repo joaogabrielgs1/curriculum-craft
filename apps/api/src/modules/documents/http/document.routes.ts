@@ -92,4 +92,10 @@ export function registerDocumentRoutes(
       .header("Content-Disposition", `${disposition}; filename="${filename}"`)
       .send(buffer);
   });
+
+  app.get("/api/v1/resumes/:id/ats-preview", async (request) => {
+    const { id } = idParamsSchema.parse(request.params);
+    const atsPreview = await compileService.getAtsPreview(id);
+    return { resumeId: id, atsPreview };
+  });
 }

@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buildApp } from "../../app.js";
 import { parseEnv } from "../../config/env.js";
 import { extractLatexWarnings, parseLatexErrorLog } from "./domain/latex-error-parser.js";
+import { buildPdfInspectionResult } from "./domain/pdf-ats-evaluator.js";
 import type { LatexCompilerPort } from "./ports/latex-compiler.port.js";
+import type { PdfInspectorPort } from "./ports/pdf-inspector.port.js";
 
 describe("LaTeX error log parser", () => {
   it("extracts error summary, line number and friendly hint for unescaped &", () => {
@@ -39,7 +41,41 @@ describe("LaTeX error log parser", () => {
   });
 });
 
-describe("On-demand LaTeX compile & PDF export endpoints", () => {
+describe("PDF ATS evaluator (Robot View & one-page check)", () => {
+  it("passes cleanly for a healthy 1-page resume text", () => {
+    const page1 =
+      "João Gabriel Backend Engineer Node.js TypeScript PostgreSQL Docker " +
+      "Desenvolveu APIs REST de alta confiabilidade com cobertura de testes automatizados " +
+      "e arquitetura modular em produção reduzindo latência em 40% na plataforma principal de pagamentos.";
+
+    const result = buildPdfInspectionResult([page1]);
+    expect(result.pageCount).toBe(1);
+    expect(result.wordCount).toBeGreaterThanOrEqual(30);
+    expect(result.onePageCheck.isOnePage).toBe(true);
+    expect(result.onePageCheck.status).toBe("ok");
+    expect(result.readabilityWarnings).toEqual([]);
+  });
+
+  it("gives targeted bullet-trimming warning when spilling slightly onto page 2", () => {
+    const page1 = "Experiência profissional ".repeat(25);
+    const page2 = "Certificação extra AWS Cloud Practitioner 2026.";
+
+    const result = buildPdfInspectionResult([page1, page2]);
+    expect(result.pageCount).toBe(2);
+    expect(result.onePageCheck.isOnePage).toBe(false);
+    expect(result.onePageCheck.status).toBe("warning");
+    expect(result.onePageCheck.message).toContain("Enxugue 1 ou 2 bullets");
+    expect(result.plainText).toContain("--- Página 1 ---");
+    expect(result.plainText).toContain("--- Página 2 ---");
+  });
+
+  it("flags short text, unmapped Unicode glyphs and private-use icon fonts", () => {
+    const result = buildPdfInspectionResult(["Curto \uFFFD \uE001"]);
+    expect(result.readabilityWarnings.length).toBe(3);
+  });
+});
+
+describe("On-demand LaTeX compile, PDF export & ATS preview endpoints", () => {
   const cleanups: Array<() => Promise<void>> = [];
 
   afterEach(async () => {
@@ -49,7 +85,7 @@ describe("On-demand LaTeX compile & PDF export endpoints", () => {
     }
   });
 
-  async function setupApp(latexCompiler: LatexCompilerPort) {
+  async function setupApp(latexCompiler: LatexCompilerPort, pdfInspector?: PdfInspectorPort) {
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "cc-pdf-test-"));
     cleanups.push(() => fs.rm(tempDir, { recursive: true, force: true }));
 
@@ -57,7 +93,21 @@ describe("On-demand LaTeX compile & PDF export endpoints", () => {
       NODE_ENV: "test",
       PDF_STORAGE_DIR: tempDir,
     });
-    const app = await buildApp({ env, logger: false, latexCompiler });
+    const defaultInspector: PdfInspectorPort = {
+      async inspect() {
+        return buildPdfInspectionResult([
+          "João Gabriel Backend Engineer Node.js TypeScript PostgreSQL Docker " +
+            "Experiência em sistemas distribuídos, testes automatizados e otimização ATS em produção " +
+            "com métricas verificadas e entrega contínua.",
+        ]);
+      },
+    };
+    const app = await buildApp({
+      env,
+      logger: false,
+      latexCompiler,
+      pdfInspector: pdfInspector ?? defaultInspector,
+    });
     cleanups.push(() => app.close());
 
     const created = await app.inject({
@@ -86,7 +136,7 @@ describe("On-demand LaTeX compile & PDF export endpoints", () => {
     return { app, resumeId: created.json().resume.id as string };
   }
 
-  it("compiles on demand, stores PDF, updates lastCompiledAt and serves inline/attachment PDF", async () => {
+  it("compiles on demand, stores PDF, returns atsPreview and serves PDF/ats-preview", async () => {
     let receivedLatex = "";
     const fakePdf = Buffer.from("%PDF-1.4\n%fake-pdf-content\n%%EOF", "utf8");
 
@@ -105,12 +155,18 @@ describe("On-demand LaTeX compile & PDF export endpoints", () => {
 
     const { app, resumeId } = await setupApp(mockCompiler);
 
-    // Antes de compilar: 404 amigável
+    // Antes de compilar: 404 amigável em /export/pdf e /ats-preview
     const beforeCompile = await app.inject({
       method: "GET",
       url: `/api/v1/resumes/${resumeId}/export/pdf`,
     });
     expect(beforeCompile.statusCode).toBe(404);
+
+    const beforePreview = await app.inject({
+      method: "GET",
+      url: `/api/v1/resumes/${resumeId}/ats-preview`,
+    });
+    expect(beforePreview.statusCode).toBe(404);
 
     // Compila sob demanda
     const compileRes = await app.inject({
@@ -123,7 +179,18 @@ describe("On-demand LaTeX compile & PDF export endpoints", () => {
     expect(compilation.engine).toBe("pdflatex");
     expect(compilation.pdfSizeBytes).toBe(fakePdf.byteLength);
     expect(compilation.pdfUrl).toBe(`/api/v1/resumes/${resumeId}/export/pdf`);
+    expect(compilation.atsPreview.pageCount).toBe(1);
+    expect(compilation.atsPreview.onePageCheck.isOnePage).toBe(true);
+    expect(compilation.atsPreview.plainText).toContain("João Gabriel");
     expect(receivedLatex).toContain("\\documentclass[a4paper,10pt]{article}");
+
+    // GET /ats-preview após compilar
+    const previewRes = await app.inject({
+      method: "GET",
+      url: `/api/v1/resumes/${resumeId}/ats-preview`,
+    });
+    expect(previewRes.statusCode).toBe(200);
+    expect(previewRes.json().atsPreview.pageCount).toBe(1);
 
     // Verifica atualização de lastCompiledAt no currículo
     const resumeRes = await app.inject({ method: "GET", url: `/api/v1/resumes/${resumeId}` });

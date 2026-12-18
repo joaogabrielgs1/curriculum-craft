@@ -6,7 +6,9 @@ import { createDatabaseConnection, type DatabaseConnection } from "./db/client.j
 import { DocumentCompileService } from "./modules/documents/application/document-compile.service.js";
 import { registerDocumentRoutes } from "./modules/documents/http/document.routes.js";
 import { CliLatexCompiler } from "./modules/documents/infrastructure/cli-latex-compiler.js";
+import { UnpdfInspector } from "./modules/documents/infrastructure/unpdf-inspector.js";
 import type { LatexCompilerPort } from "./modules/documents/ports/latex-compiler.port.js";
+import type { PdfInspectorPort } from "./modules/documents/ports/pdf-inspector.port.js";
 import { ResumeService } from "./modules/resumes/application/resume.service.js";
 import { registerResumeRoutes } from "./modules/resumes/http/resume.routes.js";
 import { DrizzleResumeRepository } from "./modules/resumes/infrastructure/drizzle-resume.repository.js";
@@ -20,6 +22,7 @@ export interface BuildAppOptions {
   db?: DatabaseConnection;
   resumeRepository?: ResumeRepository;
   latexCompiler?: LatexCompilerPort;
+  pdfInspector?: PdfInspectorPort;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -90,9 +93,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       engine: env.LATEX_ENGINE,
       timeoutMs: env.LATEX_COMPILE_TIMEOUT_MS,
     });
+  const pdfInspector = options.pdfInspector ?? new UnpdfInspector();
   const documentCompileService = new DocumentCompileService(
     resumeRepository,
     latexCompiler,
+    pdfInspector,
     env.PDF_STORAGE_DIR,
   );
 
