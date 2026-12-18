@@ -122,3 +122,40 @@ export const cloneResumeInputSchema = z.object({
   templateId: resumeTemplateIdSchema.optional(),
 });
 export type CloneResumeInput = z.infer<typeof cloneResumeInputSchema>;
+
+export const resumeRecordSchema = z.object({
+  id: z.uuid(),
+  parentResumeId: z.uuid().nullable(),
+  title: nonEmptyTrimmedString.max(120),
+  language: resumeLanguageSchema,
+  targetRole: z.string().nullable(),
+  templateId: resumeTemplateIdSchema,
+  content: resumeContentSchema,
+  customLatex: z.string().nullable(),
+  lastCompiledAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+export type ResumeRecord = z.infer<typeof resumeRecordSchema>;
+
+export const resumesBackupSchema = z.object({
+  schemaVersion: z.literal("1.0"),
+  exportedAt: z.iso.datetime(),
+  resumes: z.array(
+    z.object({
+      title: nonEmptyTrimmedString.max(120),
+      language: resumeLanguageSchema.default("pt-BR"),
+      targetRole: z.string().nullable().optional(),
+      templateId: resumeTemplateIdSchema.default("classic-harvard-ats"),
+      content: resumeContentSchema,
+      customLatex: z.string().nullable().optional(),
+    }),
+  ),
+});
+export type ResumesBackup = z.infer<typeof resumesBackupSchema>;
+
+export const importResumesBackupInputSchema = z.object({
+  mode: z.enum(["append", "replace"]).default("append"),
+  backup: resumesBackupSchema,
+});
+export type ImportResumesBackupInput = z.infer<typeof importResumesBackupInputSchema>;
