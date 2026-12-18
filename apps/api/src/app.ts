@@ -3,7 +3,10 @@ import cors from "@fastify/cors";
 import Fastify, { type FastifyInstance } from "fastify";
 import { parseEnv, type ApiEnv } from "./config/env.js";
 import { createDatabaseConnection, type DatabaseConnection } from "./db/client.js";
+import { DocumentCompileService } from "./modules/documents/application/document-compile.service.js";
 import { registerDocumentRoutes } from "./modules/documents/http/document.routes.js";
+import { CliLatexCompiler } from "./modules/documents/infrastructure/cli-latex-compiler.js";
+import type { LatexCompilerPort } from "./modules/documents/ports/latex-compiler.port.js";
 import { ResumeService } from "./modules/resumes/application/resume.service.js";
 import { registerResumeRoutes } from "./modules/resumes/http/resume.routes.js";
 import { DrizzleResumeRepository } from "./modules/resumes/infrastructure/drizzle-resume.repository.js";
@@ -16,6 +19,7 @@ export interface BuildAppOptions {
   logger?: boolean;
   db?: DatabaseConnection;
   resumeRepository?: ResumeRepository;
+  latexCompiler?: LatexCompilerPort;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -79,8 +83,21 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     options.resumeRepository ??
     (dbConnection ? new DrizzleResumeRepository(dbConnection.db) : new InMemoryResumeRepository());
   const resumeService = new ResumeService(resumeRepository);
+
+  const latexCompiler =
+    options.latexCompiler ??
+    new CliLatexCompiler({
+      engine: env.LATEX_ENGINE,
+      timeoutMs: env.LATEX_COMPILE_TIMEOUT_MS,
+    });
+  const documentCompileService = new DocumentCompileService(
+    resumeRepository,
+    latexCompiler,
+    env.PDF_STORAGE_DIR,
+  );
+
   registerResumeRoutes(app, resumeService);
-  registerDocumentRoutes(app, resumeService);
+  registerDocumentRoutes(app, resumeService, documentCompileService);
 
   return app;
 }
