@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import Fastify, { type FastifyInstance } from "fastify";
 import { parseEnv, type ApiEnv } from "./config/env.js";
 import { createDatabaseConnection, type DatabaseConnection } from "./db/client.js";
+import { registerAtsRoutes } from "./modules/ats/http/ats.routes.js";
 import { DocumentCompileService } from "./modules/documents/application/document-compile.service.js";
 import { registerDocumentRoutes } from "./modules/documents/http/document.routes.js";
 import { CliLatexCompiler } from "./modules/documents/infrastructure/cli-latex-compiler.js";
@@ -103,6 +104,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   registerResumeRoutes(app, resumeService);
   registerDocumentRoutes(app, resumeService, documentCompileService);
+  registerAtsRoutes(app, resumeService, documentCompileService);
 
   return app;
 }
