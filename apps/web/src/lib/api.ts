@@ -1,4 +1,13 @@
-import type { AiProvider, AppInfo } from "@curriculum-craft/shared";
+import type {
+  AiProvider,
+  AppInfo,
+  CloneResumeInput,
+  CreateResumeInput,
+  ImportResumesBackupInput,
+  ResumeRecord,
+  ResumesBackup,
+  UpdateResumeInput,
+} from "@curriculum-craft/shared";
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -13,14 +22,195 @@ export interface HealthResponse {
   timestamp: string;
 }
 
-export async function fetchApiHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE_URL}/health`, {
-    headers: { Accept: "application/json" },
+export interface PdfOnePageCheck {
+  isOnePage: boolean;
+  status: "ok" | "warning";
+  message: string;
+}
+
+export interface PdfInspectionResult {
+  pageCount: number;
+  wordCount: number;
+  plainText: string;
+  onePageCheck: PdfOnePageCheck;
+  readabilityWarnings: string[];
+}
+
+export interface CompileResumeResult {
+  resumeId: string;
+  engine: "pdflatex" | "tectonic";
+  durationMs: number;
+  pdfSizeBytes: number;
+  pdfUrl: string;
+  compiledAt: string;
+  warnings: string[];
+  latexSource: string;
+  atsPreview: PdfInspectionResult;
+}
+
+export interface ApiErrorPayload {
+  code: string;
+  message: string;
+  details?: {
+    line?: number | null;
+    hint?: string | null;
+    rawLog?: string;
+    engine?: string;
+    durationMs?: number;
+  };
+}
+
+export class ApiRequestError extends Error {
+  public readonly status: number;
+  public readonly code: string;
+  public readonly details?: ApiErrorPayload["details"];
+
+  constructor(status: number, payload: ApiErrorPayload) {
+    super(payload.message);
+    this.name = "ApiRequestError";
+    this.status = status;
+    this.code = payload.code;
+    this.details = payload.details;
+  }
+}
+
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      Accept: "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      ...init?.headers,
+    },
   });
 
-  if (!response.ok) {
-    throw new Error(`API healthcheck failed with status ${response.status}`);
+  if (response.status === 204) {
+    return undefined as T;
   }
 
-  return (await response.json()) as HealthResponse;
+  const data = (await response.json().catch(() => null)) as
+    ({ error?: ApiErrorPayload } & Record<string, unknown>) | null;
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      response.status,
+      data?.error ?? {
+        code: "HTTP_ERROR",
+        message: `Request failed with status ${response.status}`,
+      },
+    );
+  }
+
+  return data as T;
+}
+
+export async function fetchApiHealth(): Promise<HealthResponse> {
+  return requestJson<HealthResponse>("/health");
+}
+
+export async function listResumes(): Promise<{ resumes: ResumeRecord[]; total: number }> {
+  return requestJson<{ resumes: ResumeRecord[]; total: number }>("/api/v1/resumes");
+}
+
+export async function createResume(input: CreateResumeInput): Promise<ResumeRecord> {
+  const data = await requestJson<{ resume: ResumeRecord }>("/api/v1/resumes", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return data.resume;
+}
+
+export async function updateResume(id: string, input: UpdateResumeInput): Promise<ResumeRecord> {
+  const data = await requestJson<{ resume: ResumeRecord }>(`/api/v1/resumes/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+  return data.resume;
+}
+
+export async function deleteResume(id: string): Promise<void> {
+  await requestJson<void>(`/api/v1/resumes/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function cloneResume(id: string, input: CloneResumeInput): Promise<ResumeRecord> {
+  const data = await requestJson<{ resume: ResumeRecord }>(`/api/v1/resumes/${id}/clone`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return data.resume;
+}
+
+export async function compileResume(
+  id: string,
+  options: { mode?: "effective" | "generated"; latexOverride?: string } = {},
+): Promise<CompileResumeResult> {
+  const data = await requestJson<{ compilation: CompileResumeResult }>(
+    `/api/v1/resumes/${id}/compile`,
+    {
+      method: "POST",
+      body: JSON.stringify(options),
+    },
+  );
+  return data.compilation;
+}
+
+export async function fetchResumeLatex(
+  id: string,
+  mode: "effective" | "generated" = "effective",
+): Promise<string> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/resumes/${id}/export/latex?mode=${mode}`);
+  if (!response.ok) {
+    throw new Error(`Falha ao carregar código LaTeX (${response.status})`);
+  }
+  return response.text();
+}
+
+export async function fetchAtsPreview(id: string): Promise<PdfInspectionResult | null> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/resumes/${id}/ats-preview`, {
+    headers: { Accept: "application/json" },
+  });
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw new Error(`Falha ao carregar Visão do Robô ATS (${response.status})`);
+  }
+  const data = (await response.json()) as { atsPreview: PdfInspectionResult };
+  return data.atsPreview;
+}
+
+export async function exportResumesBackup(): Promise<ResumesBackup> {
+  return requestJson<ResumesBackup>("/api/v1/resumes/backup");
+}
+
+export async function importResumesBackup(input: ImportResumesBackupInput): Promise<{
+  mode: "append" | "replace";
+  importedCount: number;
+  resumes: ResumeRecord[];
+}> {
+  return requestJson("/api/v1/resumes/backup/import", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function getPdfExportUrl(
+  id: string,
+  options: { download?: boolean; cacheKey?: string } = {},
+) {
+  const params = new URLSearchParams();
+  if (options.download) params.set("download", "true");
+  if (options.cacheKey) params.set("v", options.cacheKey);
+  const qs = params.toString();
+  return `${API_BASE_URL}/api/v1/resumes/${id}/export/pdf${qs ? `?${qs}` : ""}`;
+}
+
+export function getLatexExportUrl(id: string) {
+  return `${API_BASE_URL}/api/v1/resumes/${id}/export/latex`;
+}
+
+export function getMarkdownExportUrl(id: string) {
+  return `${API_BASE_URL}/api/v1/resumes/${id}/export/markdown`;
 }

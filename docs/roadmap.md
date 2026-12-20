@@ -30,11 +30,11 @@ O desenvolvimento do **CurriculumCraft** é organizado em **7 Milestones increme
 ## Milestone M2 — Múltiplos Currículos & Motor LaTeX/PDF ATS (`v0.3.0`)
 **Objetivo:** Permitir criar, editar, clonar currículos, compilar `.tex → .pdf` sob demanda e validar a leitura ATS do PDF.
 
-- [ ] **Issue #7:** Implementar módulo `resumes` (CRUD completo de múltiplos currículos independentes + clonagem + backup JSON)
-- [ ] **Issue #8:** Criar gerador determinístico `JSON → .tex` e `.md` com sanitizador LaTeX e templates `classic-harvard-ats` (PT/EN) e `ultra-ats-linear`
-- [ ] **Issue #9:** Configurar `TinyTeX (pdflatex)` no Dockerfile da API e implementar `LatexCompilerPort` (compilação sob demanda, `-no-shell-escape`, timeout e parser de erros)
-- [ ] **Issue #10:** Implementar extração pós-compilação do PDF (**Visão do Robô ATS** + `pageCount` com alerta de 1 página)
-- [ ] **Issue #11:** Construir telas Web de gestão de currículos (formulário estruturado, editor `.tex` opcional, botão **Compilar PDF**, preview do PDF e aba Visão do Robô ATS)
+- [x] **Issue #15:** Implementar módulo `resumes` (CRUD completo de múltiplos currículos independentes + clonagem + backup JSON)
+- [x] **Issue #16:** Criar gerador determinístico `JSON → .tex` e `.md` com sanitizador LaTeX e templates `classic-harvard-ats` (PT/EN) e `ultra-ats-linear`
+- [x] **Issue #17:** Configurar `TinyTeX (pdflatex)` no Dockerfile da API e implementar `LatexCompilerPort` (compilação sob demanda, `-no-shell-escape`, timeout e parser de erros)
+- [x] **Issue #18:** Implementar extração pós-compilação do PDF (**Visão do Robô ATS** + `pageCount` com alerta de 1 página)
+- [x] **Issue #19:** Construir telas Web de gestão de currículos (formulário estruturado, editor `.tex` opcional, botão **Compilar PDF**, preview do PDF e aba Visão do Robô ATS)
 
 ---
 

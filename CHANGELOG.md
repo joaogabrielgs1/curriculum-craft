@@ -8,10 +8,21 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
-### Planejado (Milestone M2)
-- CRUD completo de múltiplos currículos independentes, clonagem e backup JSON
-- Gerador determinístico `JSON → .tex` / `.md` (`classic-harvard-ats` e `ultra-ats-linear`)
-- Compilação LaTeX sob demanda com TinyTeX no Docker + Visão do Robô ATS (`pageCount`)
+### Planejado (Milestone M3)
+- Motor ATS determinístico (0 tokens): auditoria de estrutura, datas, 1ª pessoa, verbos de ação (PT-BR/EN) e métricas
+- Cobertura de palavras-chave com dicionário de sinônimos tech e ranking de melhor currículo para uma vaga
+- Dashboard Web de Auditoria ATS determinística
+
+---
+
+## [0.3.0] - 2026-12-19
+
+### Adicionado (Milestone M2 — Resumes & LaTeX ATS Engine)
+- Módulo `resumes` (Ports & Adapters) com CRUD de múltiplos currículos independentes, clonagem isolada (`parent_resume_id`) e exportação/importação de backup JSON (`append` e `replace` transacional)
+- Geradores determinísticos `JSON → .tex` e `.md` (0 tokens) com sanitizador rigoroso de caracteres especiais LaTeX e dois templates otimizados para ATS: `classic-harvard-ats` (PT-BR/EN, inspirado no `devcelio/resume-template` + `\pdfgentounicode=1`) e `ultra-ats-linear` (zero tabelas)
+- Camada **TinyTeX (`pdfTeX`)** no `apps/api/Dockerfile` + `LatexCompilerPort` seguro (`execFile`, `-no-shell-escape`, pasta temporária isolada, timeout 15s) e parser amigável de erros LaTeX (`422` com linha e dica)
+- Extração determinística do texto linear do PDF via `unpdf` (**Visão do Robô ATS**) + contagem de páginas (`pageCount`) e alerta inteligente de 1 página (`POST /compile` e `GET /ats-preview`)
+- Interface Web completa (`ResumeStudio`) com gerenciamento de múltiplos currículos, formulário estruturado, editor `.tex` opcional, botão explícito **Compilar PDF**, preview do PDF, aba **Visão do Robô ATS**, downloads (`.pdf`/`.tex`/`.md`) e backup JSON
 
 ---
 
