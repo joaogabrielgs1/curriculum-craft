@@ -1,14 +1,23 @@
 import type {
   AiProvider,
   AppInfo,
+  ApplicationRecord,
+  ApplicationStatus,
   CloneResumeInput,
+  CreateApplicationInput,
+  CreateManualJobInput,
   CreateResumeInput,
   DeterministicAtsReport,
   ImportResumesBackupInput,
+  JobRecord,
+  JobSearchQuery,
+  NormalizedJob,
   ResumeLanguage,
   ResumeRecord,
   ResumesBackup,
+  ResumeSnapshotRecord,
   ResumeTemplateId,
+  UpdateApplicationStatusInput,
   UpdateResumeInput,
 } from "@curriculum-craft/shared";
 
@@ -286,4 +295,113 @@ export async function rankResumesForJob(
     method: "POST",
     body: JSON.stringify({ jobDescription, customKeywords }),
   });
+}
+
+// --- Jobs (M4) ---
+
+export interface JobProviderInfo {
+  name: "remotive" | "arbeitnow" | "adzuna";
+  description: string;
+  configured: boolean;
+}
+
+export interface SearchExternalJobsResponse {
+  jobs: NormalizedJob[];
+  total: number;
+  providerResults: Array<{
+    source: "remotive" | "arbeitnow" | "adzuna";
+    status: "ok" | "skipped_unconfigured" | "error";
+    count: number;
+    error?: string;
+  }>;
+}
+
+export async function listJobProviders(): Promise<{ providers: JobProviderInfo[] }> {
+  return requestJson("/api/v1/jobs/providers");
+}
+
+export async function listSavedJobs(): Promise<{ jobs: JobRecord[]; total: number }> {
+  return requestJson("/api/v1/jobs");
+}
+
+export async function createManualJob(
+  input: CreateManualJobInput,
+): Promise<{ job: JobRecord; deduplicated: boolean }> {
+  return requestJson("/api/v1/jobs/manual", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function searchExternalJobs(
+  query: Partial<JobSearchQuery>,
+): Promise<SearchExternalJobsResponse> {
+  return requestJson("/api/v1/jobs/search", {
+    method: "POST",
+    body: JSON.stringify(query),
+  });
+}
+
+export async function saveExternalJob(
+  job: NormalizedJob,
+): Promise<{ job: JobRecord; deduplicated: boolean }> {
+  return requestJson("/api/v1/jobs/save", {
+    method: "POST",
+    body: JSON.stringify(job),
+  });
+}
+
+export async function deleteJob(id: string): Promise<void> {
+  await requestJson<void>(`/api/v1/jobs/${id}`, { method: "DELETE" });
+}
+
+// --- Applications & Immutable Snapshots (M4) ---
+
+export interface ApplicationWithDetails extends ApplicationRecord {
+  job: Pick<
+    JobRecord,
+    "id" | "title" | "company" | "location" | "workMode" | "url" | "source"
+  > | null;
+  snapshotSummary: {
+    id: string;
+    fullName: string;
+    pageCount: number | null;
+    createdAt: string;
+  } | null;
+}
+
+export async function listApplications(
+  status?: ApplicationStatus,
+): Promise<{ applications: ApplicationWithDetails[]; total: number }> {
+  const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+  return requestJson(`/api/v1/applications${qs}`);
+}
+
+export async function createApplication(
+  input: CreateApplicationInput,
+): Promise<{ application: ApplicationWithDetails }> {
+  return requestJson("/api/v1/applications", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateApplication(
+  id: string,
+  input: UpdateApplicationStatusInput,
+): Promise<{ application: ApplicationWithDetails }> {
+  return requestJson(`/api/v1/applications/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteApplication(id: string): Promise<void> {
+  await requestJson<void>(`/api/v1/applications/${id}`, { method: "DELETE" });
+}
+
+export async function fetchResumeSnapshot(
+  snapshotId: string,
+): Promise<{ snapshot: ResumeSnapshotRecord }> {
+  return requestJson(`/api/v1/snapshots/${snapshotId}`);
 }

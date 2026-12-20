@@ -50,10 +50,10 @@ O desenvolvimento do **CurriculumCraft** é organizado em **7 Milestones increme
 ## Milestone M4 — Vagas Tech (APIs Oficiais) & Funil de Candidaturas (`v0.5.0`)
 **Objetivo:** Descobrir/importar vagas de tecnologia (Remoto / Brasil / Exterior) e gerenciar candidaturas com snapshots imutáveis.
 
-- [ ] **Issue #15:** Definir `JobSourceProvider` (Adapter Pattern) e implementar importação manual (texto/URL com proteção SSRF) + deduplicação (`dedup_hash`)
-- [ ] **Issue #16:** Implementar conectores oficiais/abertos: Remotive, Arbeitnow e Adzuna (opcional via chave gratuita) com filtros tech
-- [ ] **Issue #17:** Implementar módulo `applications` (funil de status, notas, histórico) + criação automática de `resume_snapshots` imutáveis ao aplicar
-- [ ] **Issue #18:** Construir interface Web de busca/importação de vagas e quadro/lista de candidaturas
+- [x] **Issue #23:** Definir `JobSourceProvider` (Adapter Pattern) e implementar importação manual (texto/URL com proteção SSRF) + deduplicação (`dedup_hash`)
+- [x] **Issue #24:** Implementar conectores oficiais/abertos: Remotive, Arbeitnow e Adzuna (opcional via chave gratuita) com filtros tech
+- [x] **Issue #25:** Implementar módulo `applications` (funil de status, notas, histórico) + criação automática de `resume_snapshots` imutáveis ao aplicar
+- [x] **Issue #26:** Construir interface Web de busca/importação de vagas e quadro/lista de candidaturas
 
 ---
 

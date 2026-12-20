@@ -13,11 +13,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { ApplicationsTracker } from "./features/applications/ApplicationsTracker";
 import { AtsDashboard } from "./features/ats/AtsDashboard";
+import { JobsExplorer } from "./features/jobs/JobsExplorer";
 import { ResumeStudio } from "./features/resumes/ResumeStudio";
 import { API_BASE_URL, fetchApiHealth } from "./lib/api";
 
-type ActivePage = "overview" | "resumes" | "ats";
+type ActivePage = "overview" | "resumes" | "ats" | "jobs" | "applications";
 
 const navItems: Array<{
   id: ActivePage | string;
@@ -28,9 +30,9 @@ const navItems: Array<{
 }> = [
   { id: "resumes", label: "Currículos & LaTeX", icon: FileText, enabled: true, milestone: "M2" },
   { id: "ats", label: "Auditoria ATS", icon: ShieldCheck, enabled: true, milestone: "M3" },
+  { id: "jobs", label: "Vagas Tech", icon: Briefcase, enabled: true, milestone: "M4" },
+  { id: "applications", label: "Candidaturas", icon: Kanban, enabled: true, milestone: "M4" },
   { id: "overview", label: "Status do Ambiente", icon: Activity, enabled: true, milestone: "M1" },
-  { id: "jobs", label: "Vagas Tech", icon: Briefcase, enabled: false, milestone: "M4" },
-  { id: "applications", label: "Candidaturas", icon: Kanban, enabled: false, milestone: "M4" },
   { id: "ai", label: "IA & FinOps", icon: Cpu, enabled: false, milestone: "M5" },
   { id: "settings", label: "Configurações", icon: Settings, enabled: false, milestone: "M5" },
 ];
@@ -73,7 +75,13 @@ export function App() {
                   disabled={!item.enabled}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => {
-                    if (item.id === "overview" || item.id === "resumes" || item.id === "ats") {
+                    if (
+                      item.id === "overview" ||
+                      item.id === "resumes" ||
+                      item.id === "ats" ||
+                      item.id === "jobs" ||
+                      item.id === "applications"
+                    ) {
                       setPage(item.id);
                     }
                   }}
@@ -124,6 +132,10 @@ export function App() {
           <ResumeStudio />
         ) : page === "ats" ? (
           <AtsDashboard />
+        ) : page === "jobs" ? (
+          <JobsExplorer onGoToApplications={() => setPage("applications")} />
+        ) : page === "applications" ? (
+          <ApplicationsTracker />
         ) : (
           <div className="max-w-5xl">
             <header className="flex items-start justify-between gap-4 pb-6 border-b border-slate-800">
