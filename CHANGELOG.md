@@ -8,10 +8,20 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
-### Planejado (Milestone M4)
-- `JobSourceProvider` (Adapter Pattern), importação manual com guarda SSRF e deduplicação (`dedup_hash`)
-- Conectores legítimos de vagas tech: Remotive, Arbeitnow e Adzuna (opcional)
-- Funil de candidaturas com criação automática de `resume_snapshots` imutáveis + interface Web
+### Planejado (Milestone M5)
+- AI Gateway multi-provedor (Gemini, OpenAI, Ollama local) + CRUD de configurações locais (`app_settings`)
+- Camada de FinOps de IA: Cache persistente SHA-256 (`ai_cache`), `BudgetGuard` (`429`), Model Tiering e **AI Usage Ledger**
+- Prompts versionados (`v1`), extração estruturada de vagas, importação assistida de currículos, matriz de match em 3 estados (`✅`/`⚠️`/`❌`) e otimização ATS com **diff revisável** + *Evals*
+
+---
+
+## [0.5.0] - 2026-12-20
+
+### Adicionado (Milestone M4 — Tech Jobs & Application Tracker)
+- Módulo `jobs` (Ports & Adapters): interface `JobSourceProvider`, importação manual de qualquer vaga com **guarda SSRF** (bloqueio de loopback, RFC1918, metadados cloud e protocolos não-HTTP), extração automática de stack (0 tokens) e deduplicação via `dedup_hash`
+- Conectores oficiais e legítimos para vagas tech: **Remotive** (remoto global), **Arbeitnow** (tech/internacional) e **Adzuna** (opcional via chave gratuita — cobertura Brasil `br` e exterior) com tolerância a falhas parciais
+- Módulo `applications` com funil completo de status (`saved` → `archived`), histórico de movimentações (`status_history`) e congelamento automático de **`resume_snapshots` imutáveis** (preservados mesmo após editar ou excluir o currículo original)
+- Telas Web **Vagas Tech** (`JobsExplorer`) e **Candidaturas** (`ApplicationsTracker`) com modal nativo `<dialog>` para inspecionar o snapshot exato enviado
 
 ---
 
