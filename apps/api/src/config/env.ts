@@ -21,6 +21,9 @@ export const envSchema = z.object({
   AI_DAILY_TOKEN_LIMIT: z.coerce.number().int().min(0).default(50_000),
   AI_MONTHLY_BUDGET_USD: z.coerce.number().min(0).default(2),
   AI_CACHE_ENABLED: booleanFromEnv.default(true),
+  ADZUNA_APP_ID: z.string().trim().optional(),
+  ADZUNA_APP_KEY: z.string().trim().optional(),
+  ADZUNA_DEFAULT_COUNTRY: z.string().trim().min(2).max(5).default("br"),
 });
 
 export type ApiEnv = z.infer<typeof envSchema>;
