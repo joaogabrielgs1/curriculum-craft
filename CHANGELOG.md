@@ -8,10 +8,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
-### Planejado (Milestone M3)
-- Motor ATS determinístico (0 tokens): auditoria de estrutura, datas, 1ª pessoa, verbos de ação (PT-BR/EN) e métricas
-- Cobertura de palavras-chave com dicionário de sinônimos tech e ranking de melhor currículo para uma vaga
-- Dashboard Web de Auditoria ATS determinística
+### Planejado (Milestone M4)
+- `JobSourceProvider` (Adapter Pattern), importação manual com guarda SSRF e deduplicação (`dedup_hash`)
+- Conectores legítimos de vagas tech: Remotive, Arbeitnow e Adzuna (opcional)
+- Funil de candidaturas com criação automática de `resume_snapshots` imutáveis + interface Web
+
+---
+
+## [0.4.0] - 2026-12-19
+
+### Adicionado (Milestone M3 — Deterministic ATS Engine)
+- Auditoria ATS determinística (0 tokens) cobrindo contatos/links, resumo, seções obrigatórias, consistência de datas, 1ª pessoa, voz passiva, verbos de ação (PT-BR/EN), métricas quantificáveis e contagem de páginas (`POST /api/v1/ats/audit/:resumeId` e `/audit-preview`)
+- Motor determinístico de palavras-chave ATS com dicionário de sinônimos tech (`PostgreSQL`/`Postgres`, `Kubernetes`/`K8s`, `Node.js`/`NodeJS`, `C#`, `.NET`, `CI/CD`, `LLMs`, `RAG`), alertas de termo literal e ranking automático do melhor currículo cadastrado para uma vaga (`POST /api/v1/ats/match/:resumeId` e `/rank-resumes`)
+- Dashboard Web **Auditoria ATS** (`AtsDashboard`) exibindo score `0–100`, alertas priorizados, ranking comparativo de currículos e badges de palavras-chave encontradas, sinônimos e gaps
 
 ---
 
