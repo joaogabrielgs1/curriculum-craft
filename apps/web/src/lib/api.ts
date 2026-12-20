@@ -3,9 +3,12 @@ import type {
   AppInfo,
   CloneResumeInput,
   CreateResumeInput,
+  DeterministicAtsReport,
   ImportResumesBackupInput,
+  ResumeLanguage,
   ResumeRecord,
   ResumesBackup,
+  ResumeTemplateId,
   UpdateResumeInput,
 } from "@curriculum-craft/shared";
 
@@ -213,4 +216,74 @@ export function getLatexExportUrl(id: string) {
 
 export function getMarkdownExportUrl(id: string) {
   return `${API_BASE_URL}/api/v1/resumes/${id}/export/markdown`;
+}
+
+export interface AtsAuditResponse {
+  resumeId: string;
+  mode: "deterministic";
+  tokenCost: number;
+  report: DeterministicAtsReport;
+}
+
+export interface AliasMatchHint {
+  canonical: string;
+  jobTerm: string;
+  resumeTerm: string;
+}
+
+export interface AtsJobMatchResponse {
+  resumeId: string;
+  mode: "deterministic";
+  tokenCost: number;
+  report: DeterministicAtsReport;
+  aliasMatches: AliasMatchHint[];
+  detectedJobKeywords: string[];
+}
+
+export interface RankedResumeMatch {
+  resumeId: string;
+  title: string;
+  language: ResumeLanguage;
+  templateId: ResumeTemplateId;
+  combinedScore: number;
+  atsScore: number;
+  keywordCoveragePercent: number;
+  matchedKeywords: string[];
+  missingKeywords: string[];
+  aliasMatches: AliasMatchHint[];
+}
+
+export interface RankResumesResponse {
+  mode: "deterministic";
+  tokenCost: number;
+  bestResumeId: string | null;
+  detectedJobKeywords: string[];
+  rankings: RankedResumeMatch[];
+}
+
+export async function auditResume(resumeId: string): Promise<AtsAuditResponse> {
+  return requestJson<AtsAuditResponse>(`/api/v1/ats/audit/${resumeId}`, {
+    method: "POST",
+  });
+}
+
+export async function matchResumeAgainstJob(
+  resumeId: string,
+  jobDescription: string,
+  customKeywords: string[] = [],
+): Promise<AtsJobMatchResponse> {
+  return requestJson<AtsJobMatchResponse>(`/api/v1/ats/match/${resumeId}`, {
+    method: "POST",
+    body: JSON.stringify({ jobDescription, customKeywords }),
+  });
+}
+
+export async function rankResumesForJob(
+  jobDescription: string,
+  customKeywords: string[] = [],
+): Promise<RankResumesResponse> {
+  return requestJson<RankResumesResponse>("/api/v1/ats/rank-resumes", {
+    method: "POST",
+    body: JSON.stringify({ jobDescription, customKeywords }),
+  });
 }

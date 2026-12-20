@@ -41,9 +41,9 @@ O desenvolvimento do **CurriculumCraft** é organizado em **7 Milestones increme
 ## Milestone M3 — Motor ATS Determinístico (Custo Zero) (`v0.4.0`)
 **Objetivo:** Entregar inteligência ATS real sem gastar um único token de IA.
 
-- [ ] **Issue #12:** Implementar Auditoria ATS estrutural determinística (seções, datas, contatos, 1ª pessoa/voz passiva, verbos de ação PT/EN, métricas e páginas)
-- [ ] **Issue #13:** Implementar motor de cobertura de palavras-chave ATS com dicionário de sinônimos tech e ranking de melhor currículo para uma vaga
-- [ ] **Issue #14:** Criar suíte abrangente de testes unitários no domínio ATS e interface Web para visualização do relatório determinístico
+- [x] **Issue #20:** Implementar Auditoria ATS estrutural determinística (seções, datas, contatos, 1ª pessoa/voz passiva, verbos de ação PT/EN, métricas e páginas)
+- [x] **Issue #21:** Implementar motor de cobertura de palavras-chave ATS com dicionário de sinônimos tech e ranking de melhor currículo para uma vaga
+- [x] **Issue #22:** Criar suíte abrangente de testes unitários no domínio ATS e interface Web para visualização do relatório determinístico
 
 ---
 

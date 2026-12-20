@@ -2,7 +2,7 @@
 
 > Plataforma pessoal, **local-first** e open source para gerenciar múltiplos currículos em LaTeX/Markdown/PDF, maximizar compatibilidade com sistemas **ATS** com apoio de **IA econômica e honesta**, descobrir vagas de tecnologia via APIs legítimas e rastrear candidaturas — rodando 100% na sua própria máquina via Docker.
 
-![Status](https://img.shields.io/badge/status-M2%20Resumes%20%26%20LaTeX%20ATS%20Ready-brightgreen)
+![Status](https://img.shields.io/badge/status-M3%20Deterministic%20ATS%20Ready-brightgreen)
 ![CI](https://github.com/joaogabrielgs1/curriculum-craft/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![Node](https://img.shields.io/badge/Node.js-22%20LTS-339933)
@@ -64,7 +64,7 @@ Este repositório documenta toda a trajetória técnica do produto desde o dia 1
 
 ## Início Rápido
 
-> **Status Atual:** **Milestone M2 (`v0.3.0`) concluída** — Estúdio de Múltiplos Currículos, geradores `.tex`/`.md`, compilação LaTeX sob demanda com TinyTeX no Docker e **Visão do Robô ATS** funcionando ponta a ponta!
+> **Status Atual:** **Milestone M3 (`v0.4.0`) concluída** — Motor ATS Determinístico (0 tokens), cobertura de palavras-chave com sinônimos tech, ranking automático do melhor currículo para uma vaga e Dashboard Web completo!
 
 ```bash
 git clone https://github.com/joaogabrielgs1/curriculum-craft.git

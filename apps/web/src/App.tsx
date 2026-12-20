@@ -13,10 +13,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { AtsDashboard } from "./features/ats/AtsDashboard";
 import { ResumeStudio } from "./features/resumes/ResumeStudio";
 import { API_BASE_URL, fetchApiHealth } from "./lib/api";
 
-type ActivePage = "overview" | "resumes";
+type ActivePage = "overview" | "resumes" | "ats";
 
 const navItems: Array<{
   id: ActivePage | string;
@@ -26,8 +27,8 @@ const navItems: Array<{
   milestone: string;
 }> = [
   { id: "resumes", label: "Currículos & LaTeX", icon: FileText, enabled: true, milestone: "M2" },
+  { id: "ats", label: "Auditoria ATS", icon: ShieldCheck, enabled: true, milestone: "M3" },
   { id: "overview", label: "Status do Ambiente", icon: Activity, enabled: true, milestone: "M1" },
-  { id: "ats", label: "Auditoria ATS", icon: ShieldCheck, enabled: false, milestone: "M3" },
   { id: "jobs", label: "Vagas Tech", icon: Briefcase, enabled: false, milestone: "M4" },
   { id: "applications", label: "Candidaturas", icon: Kanban, enabled: false, milestone: "M4" },
   { id: "ai", label: "IA & FinOps", icon: Cpu, enabled: false, milestone: "M5" },
@@ -72,7 +73,7 @@ export function App() {
                   disabled={!item.enabled}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => {
-                    if (item.id === "overview" || item.id === "resumes") {
+                    if (item.id === "overview" || item.id === "resumes" || item.id === "ats") {
                       setPage(item.id);
                     }
                   }}
@@ -121,6 +122,8 @@ export function App() {
       <main className="flex-1 p-6 lg:p-8 max-w-7xl">
         {page === "resumes" ? (
           <ResumeStudio />
+        ) : page === "ats" ? (
+          <AtsDashboard />
         ) : (
           <div className="max-w-5xl">
             <header className="flex items-start justify-between gap-4 pb-6 border-b border-slate-800">
