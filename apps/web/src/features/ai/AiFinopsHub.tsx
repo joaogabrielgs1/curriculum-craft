@@ -287,10 +287,7 @@ export function AiFinopsHub({
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-800">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-            Milestone M5 · Cost-Aware AI Gateway & Anti-Alucinação
-          </span>
-          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight">IA & FinOps</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">IA & FinOps</h2>
           <p className="mt-1 text-sm text-slate-400">
             Execução 100% sob demanda com prévia de custo, cache SHA-256, matriz 3 estados, diffs
             auditáveis e Usage Ledger.

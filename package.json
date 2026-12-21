@@ -1,6 +1,6 @@
 {
   "name": "curriculum-craft",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Local-first open-source platform for ATS-friendly LaTeX resumes, cost-aware AI tailoring, and ethical tech job discovery.",
   "license": "Apache-2.0",
@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e:docker": "node scripts/e2e-docker.mjs",
     "db:generate": "pnpm --filter @curriculum-craft/api db:generate",
     "db:migrate": "pnpm --filter @curriculum-craft/api db:migrate"
   },

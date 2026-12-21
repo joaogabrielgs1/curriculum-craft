@@ -221,10 +221,7 @@ export function ResumeStudio() {
       {/* Cabeçalho & Ações de Múltiplos Currículos */}
       <header className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-800">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-            Milestone M2 · Estúdio ATS & LaTeX
-          </span>
-          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight">
             Múltiplos Currículos & Compilação Sob Demanda
           </h2>
         </div>

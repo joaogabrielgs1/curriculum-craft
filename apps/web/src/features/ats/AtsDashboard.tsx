@@ -81,17 +81,14 @@ export function AtsDashboard() {
     <div className="space-y-8">
       <header className="pb-5 border-b border-slate-800 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-              Milestone M3 · Motor ATS Determinístico
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Auditoria ATS & Cobertura de Palavras-Chave
+            </h2>
             <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-full">
               <Sparkles className="h-3 w-3" /> 0 tokens de IA
             </span>
           </div>
-          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight">
-            Auditoria ATS & Cobertura de Palavras-Chave
-          </h2>
           <p className="mt-1 text-sm text-slate-400">
             Verifique estrutura, linguagem, métricas e aderência de stack contra qualquer vaga sem
             gastar créditos de LLM.
