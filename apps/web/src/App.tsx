@@ -13,16 +13,18 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { AiFinopsHub } from "./features/ai/AiFinopsHub";
 import { ApplicationsTracker } from "./features/applications/ApplicationsTracker";
 import { AtsDashboard } from "./features/ats/AtsDashboard";
 import { JobsExplorer } from "./features/jobs/JobsExplorer";
 import { ResumeStudio } from "./features/resumes/ResumeStudio";
+import { SettingsView } from "./features/settings/SettingsView";
 import { API_BASE_URL, fetchApiHealth } from "./lib/api";
 
-type ActivePage = "overview" | "resumes" | "ats" | "jobs" | "applications";
+type ActivePage = "overview" | "resumes" | "ats" | "jobs" | "applications" | "ai" | "settings";
 
 const navItems: Array<{
-  id: ActivePage | string;
+  id: ActivePage;
   label: string;
   icon: typeof Activity;
   enabled: boolean;
@@ -32,9 +34,9 @@ const navItems: Array<{
   { id: "ats", label: "Auditoria ATS", icon: ShieldCheck, enabled: true, milestone: "M3" },
   { id: "jobs", label: "Vagas Tech", icon: Briefcase, enabled: true, milestone: "M4" },
   { id: "applications", label: "Candidaturas", icon: Kanban, enabled: true, milestone: "M4" },
+  { id: "ai", label: "IA & FinOps", icon: Cpu, enabled: true, milestone: "M5" },
+  { id: "settings", label: "Configurações", icon: Settings, enabled: true, milestone: "M5" },
   { id: "overview", label: "Status do Ambiente", icon: Activity, enabled: true, milestone: "M1" },
-  { id: "ai", label: "IA & FinOps", icon: Cpu, enabled: false, milestone: "M5" },
-  { id: "settings", label: "Configurações", icon: Settings, enabled: false, milestone: "M5" },
 ];
 
 export function App() {
@@ -74,17 +76,7 @@ export function App() {
                   type="button"
                   disabled={!item.enabled}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={() => {
-                    if (
-                      item.id === "overview" ||
-                      item.id === "resumes" ||
-                      item.id === "ats" ||
-                      item.id === "jobs" ||
-                      item.id === "applications"
-                    ) {
-                      setPage(item.id);
-                    }
-                  }}
+                  onClick={() => setPage(item.id)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition ${
                     isActive
                       ? "bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 font-medium"
@@ -136,6 +128,13 @@ export function App() {
           <JobsExplorer onGoToApplications={() => setPage("applications")} />
         ) : page === "applications" ? (
           <ApplicationsTracker />
+        ) : page === "ai" ? (
+          <AiFinopsHub
+            onGoToSettings={() => setPage("settings")}
+            onGoToResumes={() => setPage("resumes")}
+          />
+        ) : page === "settings" ? (
+          <SettingsView />
         ) : (
           <div className="max-w-5xl">
             <header className="flex items-start justify-between gap-4 pb-6 border-b border-slate-800">

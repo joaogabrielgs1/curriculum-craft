@@ -1,8 +1,22 @@
 import type {
+  AiCostEstimate,
+  AiCostEstimateInput,
+  AiExecutionMeta,
+  AiExtractJobInput,
+  AiImportResumeInput,
+  AiJobMatchReport,
+  AiMatchJobInput,
   AiProvider,
+  AiProviderRuntimeStatus,
+  AiResumeImportDraft,
+  AiTailorReport,
+  AiTailorResumeInput,
+  AiUsageLedger,
   AppInfo,
   ApplicationRecord,
   ApplicationStatus,
+  ApplyTailorDiffsInput,
+  AppSettingsRecord,
   CloneResumeInput,
   CreateApplicationInput,
   CreateManualJobInput,
@@ -11,6 +25,7 @@ import type {
   ImportResumesBackupInput,
   JobRecord,
   JobSearchQuery,
+  JobStructuredRequirements,
   NormalizedJob,
   ResumeLanguage,
   ResumeRecord,
@@ -18,6 +33,7 @@ import type {
   ResumeSnapshotRecord,
   ResumeTemplateId,
   UpdateApplicationStatusInput,
+  UpdateAppSettingsInput,
   UpdateResumeInput,
 } from "@curriculum-craft/shared";
 
@@ -404,4 +420,92 @@ export async function fetchResumeSnapshot(
   snapshotId: string,
 ): Promise<{ snapshot: ResumeSnapshotRecord }> {
   return requestJson(`/api/v1/snapshots/${snapshotId}`);
+}
+
+// --- Settings & Cost-Aware AI Gateway (M5) ---
+
+export interface SettingsResponse {
+  settings: AppSettingsRecord;
+  providers: AiProviderRuntimeStatus[];
+}
+
+export async function fetchSettings(): Promise<SettingsResponse> {
+  return requestJson("/api/v1/settings");
+}
+
+export async function updateSettings(input: UpdateAppSettingsInput): Promise<SettingsResponse> {
+  return requestJson("/api/v1/settings", {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function fetchAiLedger(): Promise<{ ledger: AiUsageLedger }> {
+  return requestJson("/api/v1/ai/ledger");
+}
+
+export async function clearAiCache(): Promise<{ clearedEntries: number }> {
+  return requestJson("/api/v1/ai/cache", { method: "DELETE" });
+}
+
+export async function testAiConnection(): Promise<{
+  result: { ok: boolean; provider: string; model: string; latencyMs: number; message: string };
+}> {
+  return requestJson("/api/v1/ai/test-connection", { method: "POST" });
+}
+
+export async function estimateAiCost(
+  input: AiCostEstimateInput,
+): Promise<{ estimate: AiCostEstimate }> {
+  return requestJson("/api/v1/ai/estimate", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function extractJobWithAi(
+  input: Partial<AiExtractJobInput>,
+): Promise<{ requirements: JobStructuredRequirements; meta: AiExecutionMeta }> {
+  return requestJson("/api/v1/ai/extract-job", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function importResumeWithAi(
+  input: Partial<AiImportResumeInput>,
+): Promise<{ draft: AiResumeImportDraft; extractedChars: number; meta: AiExecutionMeta }> {
+  return requestJson("/api/v1/ai/import-resume", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function analyzeJobMatchWithAi(
+  input: Partial<AiMatchJobInput>,
+): Promise<{ report: AiJobMatchReport; deterministicScore: number; meta: AiExecutionMeta }> {
+  return requestJson("/api/v1/ai/match-job", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function tailorResumeWithAi(
+  input: Partial<AiTailorResumeInput>,
+): Promise<{ report: AiTailorReport; deterministicScore: number; meta: AiExecutionMeta }> {
+  return requestJson("/api/v1/ai/tailor-resume", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function applyTailorDiffs(input: ApplyTailorDiffsInput): Promise<{
+  resume: ResumeRecord;
+  appliedCount: number;
+  skippedDiffIds: string[];
+}> {
+  return requestJson("/api/v1/ai/tailor-resume/apply", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }
