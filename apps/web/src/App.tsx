@@ -27,16 +27,14 @@ const navItems: Array<{
   id: ActivePage;
   label: string;
   icon: typeof Activity;
-  enabled: boolean;
-  milestone: string;
 }> = [
-  { id: "resumes", label: "Currículos & LaTeX", icon: FileText, enabled: true, milestone: "M2" },
-  { id: "ats", label: "Auditoria ATS", icon: ShieldCheck, enabled: true, milestone: "M3" },
-  { id: "jobs", label: "Vagas Tech", icon: Briefcase, enabled: true, milestone: "M4" },
-  { id: "applications", label: "Candidaturas", icon: Kanban, enabled: true, milestone: "M4" },
-  { id: "ai", label: "IA & FinOps", icon: Cpu, enabled: true, milestone: "M5" },
-  { id: "settings", label: "Configurações", icon: Settings, enabled: true, milestone: "M5" },
-  { id: "overview", label: "Status do Ambiente", icon: Activity, enabled: true, milestone: "M1" },
+  { id: "resumes", label: "Currículos & LaTeX", icon: FileText },
+  { id: "ats", label: "Auditoria ATS", icon: ShieldCheck },
+  { id: "jobs", label: "Vagas Tech", icon: Briefcase },
+  { id: "applications", label: "Candidaturas", icon: Kanban },
+  { id: "ai", label: "IA & FinOps", icon: Cpu },
+  { id: "settings", label: "Configurações", icon: Settings },
+  { id: "overview", label: "Status do Ambiente", icon: Activity },
 ];
 
 export function App() {
@@ -69,29 +67,21 @@ export function App() {
           <nav className="mt-5 space-y-1" aria-label="Navegação principal">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = item.enabled && page === item.id;
+              const isActive = page === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  disabled={!item.enabled}
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setPage(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm transition ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition ${
                     isActive
                       ? "bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 font-medium"
-                      : item.enabled
-                        ? "text-slate-300 hover:bg-slate-800/60"
-                        : "text-slate-500 cursor-not-allowed"
+                      : "text-slate-300 hover:bg-slate-800/60"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
-                    {item.milestone}
-                  </span>
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}
@@ -139,10 +129,7 @@ export function App() {
           <div className="max-w-5xl">
             <header className="flex items-start justify-between gap-4 pb-6 border-b border-slate-800">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-                  Milestone M1 · Infraestrutura Local
-                </span>
-                <h2 className="mt-3 text-2xl font-semibold tracking-tight">
+                <h2 className="text-2xl font-semibold tracking-tight">
                   Painel de Status do Ambiente
                 </h2>
                 <p className="mt-1 text-sm text-slate-400">

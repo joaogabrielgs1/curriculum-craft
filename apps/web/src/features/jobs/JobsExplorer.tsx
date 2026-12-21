@@ -121,10 +121,7 @@ export function JobsExplorer({ onGoToApplications }: { onGoToApplications: () =>
     <div className="space-y-6">
       <header className="pb-5 border-b border-slate-800 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-            Milestone M4 · Vagas Tech (APIs Oficiais & Entrada Manual)
-          </span>
-          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight">
             Descoberta & Gestão de Vagas de Tecnologia
           </h2>
           <p className="mt-1 text-sm text-slate-400">

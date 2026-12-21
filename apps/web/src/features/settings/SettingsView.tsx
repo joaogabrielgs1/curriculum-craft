@@ -136,12 +136,7 @@ export function SettingsView() {
     <div className="max-w-5xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-800">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full">
-            Milestone M5 · Governança & BYOK
-          </span>
-          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight">
-            Configurações de IA & FinOps
-          </h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Configurações de IA & FinOps</h2>
           <p className="mt-1 text-sm text-slate-400">
             Escolha seu provedor (BYOK via <code>.env</code> ou Ollama local), ajuste model tiering
             e defina tetos de gasto para proteção automática (HTTP 429).
