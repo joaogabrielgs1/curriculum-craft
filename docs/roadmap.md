@@ -57,23 +57,23 @@ O desenvolvimento do **CurriculumCraft** é organizado em **7 Milestones increme
 
 ---
 
-## Milestone M5 — AI Gateway Econômico & Tailoring ATS (`v0.6.0` → `v0.9.0`)
+## Milestone M5 — AI Gateway Econômico & Tailoring ATS (`v0.6.0`)
 **Objetivo:** Construir a camada de Engenharia de IA com controle total de custos, observabilidade e zero alucinação.
 
-- [ ] **Issue #19:** Implementar `AI Gateway` (`LLMProviderPort` com Vercel AI SDK para Gemini, OpenAI e Ollama local + tela de configurações e teste de conexão)
-- [ ] **Issue #20:** Implementar FinOps de IA: Cache persistente por hash (`ai_cache`), `BudgetGuard` (teto diário/mensal), prévia de estimativa de tokens, Model Tiering e **AI Usage Ledger**
-- [ ] **Issue #21:** Implementar Prompt Registry versionado + extração estruturada de vaga colada e importação de currículo (PDF/texto → JSON revisável)
-- [ ] **Issue #22:** Implementar Relatório de Compatibilidade IA em 3 estados (`✅ Atendido` / `⚠️ Relacionado` / `❌ Gap`) + *talking points* para entrevistas
-- [ ] **Issue #23:** Implementar Otimização ATS com visualização de **Diff (Antes → Depois + Justificativa)** e aprovação item a item (*Human-in-the-Loop*)
-- [ ] **Issue #24:** Criar testes de contrato com mocks determinísticos + suíte de *Evals* anti-alucinação
+- [x] **Issue #29:** Implementar `AI Gateway` (`LLMProviderPort` para Gemini `@google/genai`, OpenAI e Ollama local + API/tela de configurações e teste de conexão)
+- [x] **Issue #30:** Implementar FinOps de IA: Cache persistente por hash (`ai_cache`), `BudgetGuard` (teto diário/mensal HTTP `429`), prévia de estimativa de tokens, Model Tiering e **AI Usage Ledger**
+- [x] **Issue #31:** Implementar Prompt Registry versionado (`v1`) + extração estruturada de vaga colada e importação de currículo (PDF/texto → JSON revisável)
+- [x] **Issue #32:** Implementar Relatório de Compatibilidade IA em 3 estados (`✅ Atendido` / `⚠️ Relacionado` / `❌ Gap`) + *talking points* para entrevistas
+- [x] **Issue #33:** Implementar Otimização ATS com visualização de **Diff (Antes → Depois + Justificativa)** e aprovação item a item (*Human-in-the-Loop*)
+- [x] **Issue #34:** Criar testes de contrato com mocks determinísticos, suíte de *Evals* anti-alucinação e interface Web **IA & FinOps** / **Configurações**
 
 ---
 
 ## Milestone M6 — Polimento, Testes E2E & Release `v1.0.0`
 **Objetivo:** Validar toda a jornada ponta a ponta em container limpo e entregar o projeto publicado com documentação completa.
 
-- [ ] **Issue #25:** Testes E2E da jornada completa em Docker limpo (com e sem IA configurada)
-- [ ] **Issue #26:** Documentação técnica final de cada módulo (`docs/features/`), capturas de tela/GIFs no `README.md`, `CHANGELOG.md` e tag `v1.0.0`
+- [ ] **Issue #36:** Testes E2E da jornada completa em Docker limpo (com e sem IA configurada)
+- [ ] **Issue #38:** Documentação técnica final de cada módulo (`docs/features/`), capturas de tela/GIFs no `README.md`, `CHANGELOG.md` e tag `v1.0.0`
 
 ---
 

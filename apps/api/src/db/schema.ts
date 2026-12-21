@@ -25,8 +25,8 @@ export interface ApplicationStatusHistoryEntry {
 export const appSettings = pgTable("app_settings", {
   id: uuid("id").defaultRandom().primaryKey(),
   defaultAiProvider: text("default_ai_provider").notNull().default("none"),
-  ecoModel: text("eco_model").notNull().default("gemini-2.5-flash"),
-  strongModel: text("strong_model").notNull().default("gemini-2.5-pro"),
+  ecoModel: text("eco_model").notNull().default("gemini-3.5-flash-lite"),
+  strongModel: text("strong_model").notNull().default("gemini-4-hydrogen"),
   dailyTokenLimit: integer("daily_token_limit").notNull().default(50_000),
   monthlyBudgetUsd: numeric("monthly_budget_usd", { precision: 10, scale: 4 })
     .notNull()

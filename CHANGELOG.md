@@ -8,10 +8,21 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
-### Planejado (Milestone M5)
-- AI Gateway multi-provedor (Gemini, OpenAI, Ollama local) + CRUD de configurações locais (`app_settings`)
-- Camada de FinOps de IA: Cache persistente SHA-256 (`ai_cache`), `BudgetGuard` (`429`), Model Tiering e **AI Usage Ledger**
-- Prompts versionados (`v1`), extração estruturada de vagas, importação assistida de currículos, matriz de match em 3 estados (`✅`/`⚠️`/`❌`) e otimização ATS com **diff revisável** + *Evals*
+### Planejado (Milestone M6 — Release `v1.0.0`)
+- Validação E2E completa da jornada local-first em stack Docker limpa (com e sem chave de IA)
+- Documentação técnica por módulo em `docs/features/`, capturas de tela no `README.md` e publicação da `v1.0.0`
+
+---
+
+## [0.6.0] - 2026-12-20
+
+### Adicionado (Milestone M5 — Cost-Aware AI Gateway & Tailoring)
+- Módulo `settings` (`GET/PATCH /api/v1/settings`) para persistência local de provedor de IA, Model Tiering (`eco`/`strong`), tetos de orçamento e preferências de busca sem expor chaves de API
+- Módulo `ai` (`LLMProviderPort`) com adaptadores para **Google Gemini** (via `@google/genai` Interactions API com Structured Outputs), **OpenAI** e **Ollama local** (USD 0,00) + degradação graciosa em modo `none` (`503 AI_DISABLED`)
+- Camada **AI FinOps**: cache persistente por hash SHA-256 (`ai_cache`, hit a 0 tokens), `BudgetGuard` com bloqueio automático HTTP `429 AI_BUDGET_EXCEEDED`, prévia de estimativa (`POST /api/v1/ai/estimate`), limpeza de cache e **AI Usage Ledger** (`GET /api/v1/ai/ledger` / `ai_usage_logs`)
+- Prompt Registry versionado (`v1`) para extração estruturada de vagas (`extract_job@v1`), importação assistida de currículos em texto/Markdown/PDF via `unpdf` (`import_resume@v1`), matriz de compatibilidade em 3 estados (`match_job@v1` persistido em `ats_analyses`) e tailoring ATS com diffs revisáveis e `requiresUserMetric` (`tailor_resume@v1` + `POST /api/v1/ai/tailor-resume/apply`)
+- Guardrails determinísticos anti-alucinação (bloqueio de evidências inventadas, métricas fabricadas e *keyword stuffing*) validados por testes de contrato com `MockLLMProvider` e suíte de *Evals* (0 tokens pagos no CI)
+- Telas Web **IA & FinOps** (`AiFinopsHub`: Match 3 Estados, revisão de diff lado a lado, extração de vagas, importação com revisão humana e AI Usage Ledger) e **Configurações** (`SettingsView`) habilitadas no menu principal
 
 ---
 

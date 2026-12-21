@@ -19,3 +19,4 @@ export * from "./schemas/resume.schema.js";
 export * from "./schemas/job.schema.js";
 export * from "./schemas/ats.schema.js";
 export * from "./schemas/settings.schema.js";
+export * from "./schemas/ai.schema.js";

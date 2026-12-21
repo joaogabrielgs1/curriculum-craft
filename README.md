@@ -2,7 +2,7 @@
 
 > Plataforma pessoal, **local-first** e open source para gerenciar múltiplos currículos em LaTeX/Markdown/PDF, maximizar compatibilidade com sistemas **ATS** com apoio de **IA econômica e honesta**, descobrir vagas de tecnologia via APIs legítimas e rastrear candidaturas — rodando 100% na sua própria máquina via Docker.
 
-![Status](https://img.shields.io/badge/status-M4%20Jobs%20%26%20Applications%20Ready-brightgreen)
+![Status](https://img.shields.io/badge/status-M5%20Cost--Aware%20AI%20Gateway%20Ready-brightgreen)
 ![CI](https://github.com/joaogabrielgs1/curriculum-craft/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![Node](https://img.shields.io/badge/Node.js-22%20LTS-339933)
@@ -43,8 +43,8 @@ O **CurriculumCraft** resolve isso seguindo **4 princípios de engenharia**:
 | **Backend** | Node.js 22 LTS + TypeScript + **Fastify** + Zod (Monólito Modular / Ports & Adapters) |
 | **Banco de Dados** | **PostgreSQL 16** (`pgvector` ready, em Docker) + **Drizzle ORM** |
 | **Frontend** | React + Vite + TypeScript + Tailwind CSS + TanStack Query |
-| **LaTeX / PDF / ATS** | **TinyTeX (`pdflatex`)** sob demanda no Docker + extrator de texto PDF (`pdf-parse` / `pdfjs-dist`) |
-| **Camada de IA** | AI Gateway próprio (Budget Guard, Hash Cache, Usage Ledger) + Vercel AI SDK (Gemini / OpenAI / Ollama) |
+| **LaTeX / PDF / ATS** | **TinyTeX (`pdflatex`)** sob demanda no Docker + extrator de texto PDF (`unpdf`) |
+| **Camada de IA** | AI Gateway próprio (Budget Guard, Hash Cache, Usage Ledger, Evals) com adaptadores `@google/genai` (Gemini), OpenAI e Ollama local |
 | **Testes & CI** | Vitest + GitHub Actions |
 
 ---
@@ -64,7 +64,7 @@ Este repositório documenta toda a trajetória técnica do produto desde o dia 1
 
 ## Início Rápido
 
-> **Status Atual:** **Milestone M4 (`v0.5.0`) concluída** — Busca ética de vagas tech (Remotive, Arbeitnow, Adzuna + importação manual com guarda SSRF) e Funil de Candidaturas com **Snapshots Imutáveis** integrados na interface Web!
+> **Status Atual:** **Milestone M5 (`v0.6.0`) concluída** — AI Gateway multi-provedor (Gemini `@google/genai`, OpenAI, Ollama local), FinOps (`ai_cache`, `BudgetGuard` HTTP `429`, **AI Usage Ledger**), Prompts versionados `v1`, Matriz 3 Estados, Tailoring ATS com diff lado a lado e suíte de *Evals* anti-alucinação integrados!
 
 ```bash
 git clone https://github.com/joaogabrielgs1/curriculum-craft.git
