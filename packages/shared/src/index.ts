@@ -1,5 +1,5 @@
 export const APP_NAME = "CurriculumCraft" as const;
-export const APP_VERSION = "0.1.0" as const;
+export const APP_VERSION = "1.0.0" as const;
 
 export interface AppInfo {
   name: typeof APP_NAME;

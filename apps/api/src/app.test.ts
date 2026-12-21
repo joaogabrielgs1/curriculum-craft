@@ -81,7 +81,7 @@ describe("Fastify API app", () => {
     expect(response.json()).toEqual({
       app: {
         name: "CurriculumCraft",
-        version: "0.1.0",
+        version: "1.0.0",
         mode: "local-first",
       },
       features: {

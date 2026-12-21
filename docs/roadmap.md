@@ -72,8 +72,8 @@ O desenvolvimento do **CurriculumCraft** é organizado em **7 Milestones increme
 ## Milestone M6 — Polimento, Testes E2E & Release `v1.0.0`
 **Objetivo:** Validar toda a jornada ponta a ponta em container limpo e entregar o projeto publicado com documentação completa.
 
-- [ ] **Issue #36:** Testes E2E da jornada completa em Docker limpo (com e sem IA configurada)
-- [ ] **Issue #38:** Documentação técnica final de cada módulo (`docs/features/`), capturas de tela/GIFs no `README.md`, `CHANGELOG.md` e tag `v1.0.0`
+- [x] **Issue #36:** Testes E2E da jornada completa em Docker limpo (com e sem IA configurada)
+- [x] **Issue #38:** Documentação técnica final de cada módulo (`docs/features/`), capturas de tela no `README.md`, `CHANGELOG.md` e tag `v1.0.0`
 
 ---
 

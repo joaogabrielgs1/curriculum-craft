@@ -8,9 +8,21 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Unreleased]
 
-### Planejado (Milestone M6 — Release `v1.0.0`)
-- Validação E2E completa da jornada local-first em stack Docker limpa (com e sem chave de IA)
-- Documentação técnica por módulo em `docs/features/`, capturas de tela no `README.md` e publicação da `v1.0.0`
+### Backlog Pós-MVP (`v1.1` / `v2.0`)
+- Geração de cartas de apresentação (*Cover Letters*) contextualizadas
+- Busca semântica local com embeddings utilizando `pgvector`
+- Conectores públicos adicionais (Greenhouse, Lever, Ashby)
+
+---
+
+## [1.0.0] - 2026-12-20
+
+### Lançamento Oficial do MVP (Milestone M6 — E2E, Docs & Release)
+- **Suíte E2E completa (`apps/api/src/e2e-journey.test.ts`)** validando no CI a jornada ponta a ponta em dois modos: **Modo 0 Tokens** (`AI_DEFAULT_PROVIDER=none`, degradação graciosa total) e **Modo Completo com IA & FinOps** (cache hit SHA-256 a custo zero, diffs aprovados gerando versão derivada e snapshot imutável)
+- **Validador E2E ao vivo em Docker (`scripts/e2e-docker.mjs` / `pnpm test:e2e:docker`)** testando stack Docker limpa (`PostgreSQL 16` + `TinyTeX pdflatex` + `unpdf` + `Nginx` Web UI)
+- **Documentação técnica modular (`docs/features/`)** detalhando arquitetura, decisões, contratos HTTP e guardrails de cada módulo (`resumes-and-latex.md`, `deterministic-ats.md`, `jobs-and-applications.md`, `ai-gateway-and-finops.md`)
+- Revisão final do `README.md` com capturas de tela reais da aplicação e guia completo de instalação local (Docker, BYOK Gemini/OpenAI e Ollama)
+- Versão consolidada para **`1.0.0`** em todo o monorepo (`@curriculum-craft/shared`, `@curriculum-craft/api`, `@curriculum-craft/web`)
 
 ---
 
